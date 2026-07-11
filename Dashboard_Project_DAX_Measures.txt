@@ -1,0 +1,34 @@
+// ============================================================================
+// EXECUTIVE POWER BI DAX MEASURES FILE
+// Project: Customer Retention & Revenue Risk Dashboard
+// ============================================================================
+
+// 1. Total Subscriber Footprint
+Total Subscribers = DISTINCTCOUNT('cleaned_data_cleaned_dataset'[customerid])
+
+// 2. Monthly Recurring Revenue Run Rate Pool
+MRR Run Rate = SUM('cleaned_data_cleaned_dataset'[monthly_charges])
+
+// 3. Average Historical Lifetime Value Baseline 
+Average Historical CLTV = AVERAGE('cleaned_data_cleaned_dataset'[cltv])
+
+// 4. Operational Churn Rate percentage
+Operational Churn Rate = DIVIDE(
+    CALCULATE([Total Subscribers], 'cleaned_data_cleaned_dataset'[churn_value] = 1),
+    [Total Subscribers],
+    0
+)
+
+// 5. Total Revenue Lost to Churn Portfolio
+Historical Revenue Lost = CALCULATE(
+    SUM('cleaned_data_cleaned_dataset'[total_charges]),
+    'cleaned_data_cleaned_dataset'[churn_value] = 1
+)
+
+// 6. Dynamic RAG Status Alert Flag Indicator 
+Risk Status Evaluation = 
+IF([Operational Churn Rate] > 0.25, "🚨 Critical Alert: High At-Risk Track",
+    IF([Operational Churn Rate] >= 0.16, "⚠️ Cautionary: At-Risk Baseline", 
+    "✅ Stable: Retention Threshold Healthy"
+    )
+)
